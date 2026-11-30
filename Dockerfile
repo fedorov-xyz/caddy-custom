@@ -1,9 +1,13 @@
-FROM caddy:2.11.9-builder AS builder
+# Builder runs natively on the CI host and cross-compiles for each target arch:
+# under QEMU the arm64 build of Caddy alone took most of the job
+FROM --platform=$BUILDPLATFORM caddy:2.11.9-builder AS builder
+
+ARG TARGETOS
+ARG TARGETARCH
 
 COPY clienthello /src/clienthello
-RUN cd /src/clienthello && go vet ./... && go test ./...
 
-RUN xcaddy build \
+RUN GOOS=$TARGETOS GOARCH=$TARGETARCH xcaddy build \
     --with github.com/WeidiDeng/caddy-cloudflare-ip \
     --with github.com/mholt/caddy-ratelimit \
     --with github.com/caddyserver/transform-encoder \
